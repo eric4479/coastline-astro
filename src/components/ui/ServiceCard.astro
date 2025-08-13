@@ -1,7 +1,8 @@
 ---
 const { title, summary } = Astro.props;
 ---
-<article class="p-4 border rounded-md shadow-sm hover:shadow-md transition bg-white">
-  <h3 class="font-semibold text-lg text-brand-primary">{title}</h3>
-  {summary && <p class="mt-2 text-sm leading-relaxed">{summary}</p>}
+<article class="group relative p-5 rounded-xl border border-brand-aquaMuted/60 bg-white/70 backdrop-blur-sm shadow-sm hover:shadow-md hover:bg-white transition">
+  <h3 class="font-semibold text-lg text-brand-deep tracking-wide group-hover:text-brand-ocean">{title}</h3>
+  {summary && <p class="mt-2 text-sm leading-relaxed text-slate-700">{summary}</p>}
+  <div class="absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-transparent via-brand-aquaMuted to-transparent opacity-0 group-hover:opacity-100 transition" />
 </article>

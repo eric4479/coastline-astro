@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('blog')).filter(p => p.data.published);
+---
+<BaseLayout title="Insights" description="Guides and insights on insulation performance" breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Blog', url: '/blog/' }]}>
+  <section class="max-w-4xl mx-auto px-4 py-16">
+  <h1 class="text-3xl font-bold tracking-tight font-display text-brand-ocean">Insights & Guides</h1>
+    <p class="mt-4 text-slate-700">Periodic educational content on insulation strategy, building performance, and moisture-aware envelope improvements.</p>
+    <div class="mt-10 space-y-8">
+      {posts.map(p => (
+        <article>
+          <h2 class="text-xl font-semibold"><a href={`/blog/${p.slug}/`} class="hover:underline">{p.data.title}</a></h2>
+          <p class="mt-2 text-sm text-slate-600">{p.data.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

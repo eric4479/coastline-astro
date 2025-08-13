@@ -1,0 +1,30 @@
+---
+/** Button component with semantic variants */
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  variant?: 'primary' | 'secondary' | 'outline' | 'subtle';
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+const { href, type = 'button', variant = 'primary', size = 'md', class: className = '' } = Astro.props as Props;
+
+const base = 'inline-flex items-center justify-center font-medium rounded-md transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-sky/60 disabled:opacity-50 disabled:cursor-not-allowed';
+const sizes: Record<string,string> = {
+  sm: 'text-xs px-3 py-1.5',
+  md: 'text-sm px-4 py-2',
+  lg: 'text-base px-6 py-3'
+};
+const variants: Record<string,string> = {
+  primary: 'bg-brand-sky text-brand-deep shadow hover:brightness-110',
+  secondary: 'bg-brand-aqua text-brand-deep hover:bg-brand-teal transition-colors',
+  outline: 'border border-brand-aquaMuted text-brand-deep hover:bg-brand-aquaMuted/20',
+  subtle: 'bg-brand-cream text-brand-deep hover:bg-brand-tealMuted/40'
+};
+const classes = `${base} ${sizes[size]} ${variants[variant]} ${className}`;
+---
+{href ? (
+  <a href={href} class={classes}><slot /></a>
+) : (
+  <button type={type} class={classes}><slot /></button>
+)}

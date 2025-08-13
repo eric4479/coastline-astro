@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import SEO from '../../components/SEO.astro';
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const services = await getCollection('services');
+  return services.map(s => ({ params: { slug: s.data.slug }, props: { service: s } }));
+}
+
+interface Props { service: CollectionEntry<'services'> }
+const { service } = Astro.props as Props;
+const title = service.data.title;
+---
+<BaseLayout title={title} description={service.data.summary}>
+  <SEO title={title} description={service.data.summary} breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Services', url: '/services/' }, { name: title, url: `/services/${service.data.slug}/` }]} />
+  <section class="max-w-4xl mx-auto px-4 py-12 prose prose-slate">
+    <h1>{title}</h1>
+    {service.data.summary && <p class="lead">{service.data.summary}</p>}
+    {service.data.body && <div set:html={service.data.body} />}
+  </section>
+</BaseLayout>

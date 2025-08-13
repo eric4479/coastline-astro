@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.filter(p=>p.data.published).map(post => ({
+    params: { slug: post.slug.split('/') },
+    props: { post }
+  }));
+}
+
+interface Props { post: CollectionEntry<'blog'> }
+const { post } = Astro.props as Props;
+const { title, description, tags } = post.data;
+---
+<BaseLayout title={title} description={description} breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Blog', url: '/blog/' }, { name: title, url: `/blog/${post.slug}/` }]} includeArticleSchema={true} article={{ headline: title, description, tags, datePublished: post.data.pubDate?.toISOString?.(), dateModified: post.data.updatedDate?.toISOString?.(), author: 'Team' }}>
+  <article class="prose max-w-3xl mx-auto px-4 py-16">
+    <h1>{title}</h1>
+    <p class="lead !mt-0">{description}</p>
+    <slot />
+  </article>
+</BaseLayout>

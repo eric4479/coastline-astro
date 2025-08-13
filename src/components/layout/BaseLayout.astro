@@ -1,54 +1,44 @@
 ---
 import '../globals.css';
 import { site } from '../../config/site';
-const { title = site.name, description = site.tagline } = Astro.props;
+import type { CollectionEntry } from 'astro:content';
+import SEO from '../SEO.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+interface LayoutProps {
+  title?: string;
+  description?: string;
+  includeServicesSchema?: boolean;
+  includeFaqSchema?: boolean;
+  includeBenefitsSchema?: boolean;
+  includeHowToSchema?: boolean;
+  breadcrumbs?: { name: string; url: string }[];
+  services?: CollectionEntry<'services'>[];
+  faqs?: CollectionEntry<'faqs'>[];
+  benefits?: { name: string; description?: string }[];
+  processSteps?: { title: string; description?: string }[];
+}
+const { title = site.name, description = site.tagline, includeServicesSchema = false, includeFaqSchema = false, includeBenefitsSchema = false, includeHowToSchema = false, breadcrumbs, services, faqs, benefits, processSteps } = Astro.props as LayoutProps;
 ---
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Permanent+Marker&display=swap" rel="stylesheet" />
+  <link rel="canonical" href={site.url + Astro.url.pathname} />
+  <meta name="theme-color" content="#FDF7EA" />
+  <meta name="color-scheme" content="light" />
+  <meta name="format-detection" content="telephone=no" />
+  <SEO title={title} description={description} includeServicesSchema={includeServicesSchema} includeFaqSchema={includeFaqSchema} includeBenefitsSchema={includeBenefitsSchema} includeHowToSchema={includeHowToSchema} breadcrumbs={breadcrumbs} services={services} faqs={faqs} benefits={benefits} processSteps={processSteps} />
+    <link rel="icon" href="/favicon.ico" />
   </head>
-  <body class="min-h-screen flex flex-col font-sans bg-white text-slate-800">
-    <header class="border-b border-slate-200">
-      <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-        <a href="/" class="text-xl font-semibold text-brand-primary">{site.name}</a>
-        <nav class="flex gap-6 text-sm">
-          <a href="/services/" class="hover:text-brand-accent">Services</a>
-          <a href="/about/" class="hover:text-brand-accent">About</a>
-          <a href="/faq/" class="hover:text-brand-accent">FAQ</a>
-          <a href="/contact/" class="hover:text-brand-accent">Contact</a>
-        </nav>
-      </div>
-    </header>
+  <body class="min-h-screen flex flex-col font-sans bg-brand-cream text-brand-deep">
+    <Header />
     <main class="flex-1"> 
       <slot />
     </main>
-    <footer class="mt-12 bg-slate-900 text-slate-200 text-sm">
-      <div class="max-w-7xl mx-auto px-4 py-8 grid gap-4 md:grid-cols-3">
-        <div>
-          <p class="font-semibold">{site.name}</p>
-          <p class="mt-2">{site.tagline}</p>
-        </div>
-        <div>
-          <p class="font-semibold">Quick Links</p>
-          <ul class="mt-2 space-y-1">
-            <li><a href="/services/" class="hover:underline">Services</a></li>
-            <li><a href="/about/" class="hover:underline">About</a></li>
-            <li><a href="/faq/" class="hover:underline">FAQ</a></li>
-            <li><a href="/contact/" class="hover:underline">Contact</a></li>
-          </ul>
-        </div>
-        <div>
-          <p class="font-semibold">Contact</p>
-          <p class="mt-2">{site.phone}</p>
-          <p>{site.email}</p>
-        </div>
-      </div>
-      <div class="border-t border-slate-700 py-4 text-center">
-        <p>&copy; {new Date().getFullYear()} {site.name}. All rights reserved.</p>
-      </div>
-    </footer>
+    <Footer />
   </body>
 </html>

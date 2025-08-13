@@ -1,0 +1,11 @@
+---
+import logoUrl from '../assets/logo/logo.svg';
+const size = 40;
+---
+<a href="/" class="flex items-center gap-2 group" aria-label="Coastline Spray Foam Home">
+  <img src={logoUrl.src} width={size} height={size} alt="Coastline Spray Foam" class="w-10 h-10 drop-shadow-sm transition-transform group-hover:scale-105" loading="eager" fetchpriority="high" decoding="async" />
+  <span class="font-semibold text-lg tracking-tight">Coastline</span>
+</a>
+<style>
+  :global(img) { image-rendering: -webkit-optimize-contrast; }
+</style>

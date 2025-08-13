@@ -1,0 +1,65 @@
+---
+import { buildTitle, orgJsonLd, servicesJsonLd, faqJsonLd, breadcrumbsJsonLd, serializeJsonLd, websiteJsonLd, articleJsonLd } from '../lib/seo';
+import { itemListJsonLd, howToJsonLd } from '../lib/seo';
+import { site } from '../config/site';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  noindex?: boolean;
+  breadcrumbs?: { name: string; url: string }[];
+  includeServicesSchema?: boolean; // if services passed in
+  includeFaqSchema?: boolean; // if faqs passed in
+  includeBenefitsSchema?: boolean;
+  includeHowToSchema?: boolean;
+  includeArticleSchema?: boolean;
+  services?: CollectionEntry<'services'>[];
+  faqs?: CollectionEntry<'faqs'>[];
+  benefits?: { name: string; description?: string }[];
+  processSteps?: { title: string; description?: string }[];
+  article?: {
+    headline: string;
+    description: string;
+    datePublished?: string;
+    dateModified?: string;
+    author?: string;
+    tags?: string[];
+  };
+}
+
+const props = Astro.props as Props;
+const fullTitle = buildTitle(props.title);
+const url = props.canonical || site.url;
+
+const servicesSchema = props.includeServicesSchema && props.services ? servicesJsonLd(props.services) : undefined;
+const faqSchema = props.includeFaqSchema && props.faqs ? faqJsonLd(props.faqs) : undefined;
+const benefitsSchema = props.includeBenefitsSchema && props.benefits ? itemListJsonLd(props.benefits, 'Insulation Benefits') : undefined;
+const howToSchema = props.includeHowToSchema && props.processSteps ? howToJsonLd(props.processSteps, 'Spray Foam Installation Process') : undefined;
+const articleSchema = props.includeArticleSchema && props.article ? articleJsonLd(props.article) : undefined;
+
+const jsonLdBlocks = serializeJsonLd([
+  websiteJsonLd(),
+  orgJsonLd(),
+  servicesSchema,
+  faqSchema,
+  breadcrumbsJsonLd(props.breadcrumbs || []),
+  benefitsSchema,
+  howToSchema,
+  articleSchema,
+]);
+---
+<title>{fullTitle}</title>
+<meta name="description" content={props.description || site.tagline} />
+<link rel="canonical" href={url} />
+<meta name="robots" content={props.noindex ? 'noindex,nofollow' : 'index,follow'} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={props.description || site.tagline} />
+<meta property="og:type" content="website" />
+<meta property="og:url" content={url} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={props.description || site.tagline} />
+{jsonLdBlocks && <script type="application/ld+json" set:html={jsonLdBlocks}></script>}

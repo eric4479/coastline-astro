@@ -1,8 +1,8 @@
 export const site = {
   name: 'Coastline Spray Foam',
-  tagline: 'High-performance insulation & comfort solutions',
-  url: 'https://www.example.com', // replace later
-  address: 'Service Area, FL', // generic placeholder
-  phone: 'XXX-XXX-XXXX', // placeholder per instruction
-  email: 'info@example.com'
+  tagline: "Professional spray foam insulation across Florida – energy savings, comfort, and moisture protection.",
+  url: 'https://coastlinesprayfoam.com',
+  address: 'Serving All of Florida',
+  phone: '(321) 652-7465',
+  email: 'info@coastlinesprayfoam.com'
 };

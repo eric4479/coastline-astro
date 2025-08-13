@@ -1,0 +1,34 @@
+---
+import { Image } from 'astro:assets';
+import Button from './ui/Button.astro';
+interface Props {
+  heading?: string;
+  subheading?: string;
+  ctaPrimaryHref?: string;
+  ctaPrimaryLabel?: string;
+  ctaSecondaryHref?: string;
+  ctaSecondaryLabel?: string;
+}
+const {
+  heading = 'Energy Efficient Comfort',
+  subheading = 'Upgrade building performance with modern insulation techniques focused on comfort, durability, and efficiency.',
+  ctaPrimaryHref = '/contact/',
+  ctaPrimaryLabel = 'Get a Quote',
+  ctaSecondaryHref = '/services/',
+  ctaSecondaryLabel = 'Our Services'
+} = Astro.props as Props;
+---
+<section class="relative overflow-hidden bg-gradient-to-br from-brand-deep via-brand-ocean to-brand-sky text-brand-cream">
+  <div class="absolute inset-0 opacity-30" aria-hidden="true" style="background-image:radial-gradient(circle at 30% 30%,rgba(255,255,255,.25),transparent 60%),radial-gradient(circle at 70% 60%,rgba(255,255,255,.15),transparent 55%);"></div>
+  <div class="relative max-w-7xl mx-auto px-4 py-32 md:py-40">
+    <div class="max-w-2xl">
+      <h1 class="font-display text-4xl md:text-5xl font-semibold tracking-wide drop-shadow-sm">{heading}</h1>
+      <p class="mt-5 text-lg leading-relaxed text-brand-cream/90">{subheading}</p>
+      <div class="mt-8 flex flex-wrap gap-4">
+        <Button href={ctaPrimaryHref} variant="primary" size="lg" class="shadow-lg shadow-brand-deep/30">{ctaPrimaryLabel}</Button>
+        <Button href={ctaSecondaryHref} variant="outline" size="lg" class="backdrop-blur">{ctaSecondaryLabel}</Button>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- TODO: Replace gradient background with an optimized <Image /> once real hero photo asset is added to src/assets. -->

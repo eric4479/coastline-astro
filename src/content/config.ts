@@ -26,7 +26,36 @@ const testimonials = defineCollection({
   schema: z.object({
     author: z.string(),
     quote: z.string(),
-    location: z.string().optional()
+    location: z.string().optional(),
+    rating: z.number().min(1).max(5).optional()
+  })
+});
+
+const benefits = defineCollection({
+  type: 'data',
+  schema: z.object({
+    name: z.string(),
+    description: z.string().optional(),
+    icon: z.string().optional(),
+    order: z.number().optional()
+  })
+});
+
+const processSteps = defineCollection({
+  type: 'data',
+  schema: z.object({
+    title: z.string(),
+    description: z.string().optional(),
+    order: z.number().optional()
+  })
+});
+
+const stats = defineCollection({
+  type: 'data',
+  schema: z.object({
+    label: z.string(),
+    description: z.string().optional(),
+    order: z.number().optional()
   })
 });
 
@@ -49,4 +78,4 @@ const blog = defineCollection({
   })
 });
 
-export const collections = { services, faqs, testimonials, team, blog };
+export const collections = { services, faqs, testimonials, team, blog, benefits, processSteps, stats };

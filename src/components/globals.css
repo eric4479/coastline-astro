@@ -5,6 +5,7 @@
 html { scroll-behavior: smooth; }
 
 :root {
+  /* Deprecated legacy tokens kept for fallback; prefer Tailwind brand-* palette */
   --brand-primary: #0d5c63;
   --brand-accent: #f59e0b;
 }

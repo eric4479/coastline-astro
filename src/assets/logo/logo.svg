@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">Coastline Spray Foam Logo</title>
+  <desc id="desc">Rounded square gradient with abstract layered coastal foam mark.</desc>
+  <defs>
+    <linearGradient id="coast-grad" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="url(#coast-grad)" />
+  <path d="M20 42L28 22l8 12 8-6-8 16-8-10-8 8Z" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+</svg>
