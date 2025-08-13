@@ -1,0 +1,13 @@
+# Node / Astro
+node_modules/
+.dist/
+.histoire/
+.env*
+.DS_Store
+*.log
+.cache/
+.vscode/
+.vercel/
+dist/
+# Astro generated types
+./.astro/
