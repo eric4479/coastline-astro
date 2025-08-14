@@ -5,16 +5,75 @@
  */
 // Import raw SVG so we can inline (ensures coloring control and avoids type mismatch with ImageMetadata)
 // @ts-ignore - raw import for inline usage
-import logoRaw from '../../assets/logo/coastlinesprayfoam.svg?raw';
+// Updated: consolidated logo asset (light + default). Dark variant will reuse the same SVG until a dedicated dark version is provided.
+import logoDefault from '../../assets/logo/CoastLineSprayFoam-Logo.svg?raw';
+// Provide a resilient fallback if the imported SVG is currently empty (placeholder in repo).
+// We also ensure background transparency by removing any full-canvas rect fills (defensive for future real asset import).
+function prepareSvg(raw: string, titleText: string, descText: string): string {
+  if (!raw || raw.trim().length === 0) {
+    // Minimal accessible text fallback styled via currentColor; sized by parent classes.
+    return `<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 200 40"><title>${titleText}</title><desc>${descText}</desc><text x="0" y="28" font-family="sans-serif" font-size="28" fill="currentColor">Coastline</text></svg>`;
+  }
+  let svg = raw;
+  // Strip any background rectangles that might enforce a non-transparent background (heuristic: rect covering full viewBox).
+  svg = svg.replace(/<rect[^>]*(width="100%"|height="100%"|fill="#[0-9A-Fa-f]{3,6}")[^>]*><\/rect>/g, '');
+  // Inject <title>/<desc> if absent.
+  if (!svg.includes('<title>')) {
+    svg = svg.replace(
+      /<svg([^>]*)>/,
+      `<svg$1><title>${titleText}</title><desc>${descText}</desc>`
+    );
+  }
+  return svg;
+}
 
 interface Props {
   size?: string; // e.g. 'h-10'
   class?: string;
   ariaLabel?: string;
-  monochrome?: boolean;
+  variant?: 'light' | 'dark' | 'auto';
+  title?: string; // override accessible <title>
+  desc?: string;  // override accessible <desc>
+  decorative?: boolean; // if true: aria-hidden and no focusable link semantics needed
+  asSpan?: boolean; // if true render span instead of link (e.g., already inside a link)
 }
-const { size = 'h-12', class: className = '', ariaLabel = 'Coastline Spray Foam Solutions', monochrome = false } = Astro.props as Props;
+const {
+  size = 'h-12',
+  class: className = '',
+  ariaLabel = 'Coastline Spray Foam Solutions',
+  variant = 'light',
+  title = 'Coastline Spray Foam Solutions Logo',
+  desc = 'Stylized illustrative Coastline Spray Foam Solutions company logo. Decorative graphic; accessible name provided for identification.',
+  decorative = false,
+  asSpan = false
+} = Astro.props as Props;
+
+const annotatedLogo = prepareSvg(
+  logoDefault,
+  title,
+  desc
+);
 ---
-<a href="/" aria-label={ariaLabel} class={`inline-flex items-center opacity-90 hover:opacity-100 transition ${className}`}>
-  <span class={`${size} w-auto block`} style="line-height:0" set:html={logoRaw} />
-</a>
+{asSpan ? (
+  <span aria-hidden={decorative ? 'true' : undefined} class={`inline-flex items-center ${className}`}>
+    <span class={`${size} w-auto block`} style="line-height:0" set:html={annotatedLogo} />
+  </span>
+) : (
+  <a href="/" aria-label={decorative ? undefined : ariaLabel} aria-hidden={decorative ? 'true' : undefined} class={`inline-flex items-center opacity-90 hover:opacity-100 transition ${className}`} tabindex={decorative ? -1 : 0}>
+    {variant === 'dark' ? (
+      <span class={`${size} w-auto block`} style="line-height:0; filter: invert(1) saturate(0) brightness(1.2);" set:html={annotatedLogo} />
+    ) : (
+      <span class={`${size} w-auto block`} style="line-height:0" set:html={annotatedLogo} />
+    )}
+  </a>
+)}
+
+<style is:global>
+/* Auto variant: rely on currentColor; apply filter inversion only in dark mode when using 'auto' variant.
+   We simulate variant by allowing a parent data attribute data-logo-auto. */
+@media (prefers-color-scheme: dark) {
+  [data-logo-variant="auto"] span > svg {
+    filter: invert(1) saturate(0) brightness(1.2);
+  }
+}
+</style>

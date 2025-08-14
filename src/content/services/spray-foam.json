@@ -2,5 +2,7 @@
   "title": "Spray Foam Insulation",
   "slug": "spray-foam-insulation",
   "summary": "Closed and open cell spray foam applications for building envelope performance.",
-  "order": 1
+  "body": "Spray foam forms a continuous thermal and air barrier that helps manage moisture, reduce uncontrolled infiltration and stabilize indoor temperatures across seasons. We evaluate where open-cell versus closed-cell formulations deliver the best balance of R-value, vapor control, structural rigidity and budget. Properly installed foam can support quieter interiors, more consistent HVAC runtime and long-term durability of roof and wall assemblies.",
+  "order": 1,
+  "updatedDate": "2025-08-01"
 }

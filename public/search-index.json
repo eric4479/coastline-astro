@@ -1,0 +1,78 @@
+{
+  "generated": "2025-08-14T16:29:46.840Z",
+  "count": 7,
+  "entries": [
+    {
+      "type": "blog",
+      "slug": "placeholder",
+      "url": "/blog/placeholder/",
+      "title": "Placeholder Post",
+      "description": "Temporary placeholder to satisfy blog collection until real posts are added.",
+      "tags": [],
+      "pubDate": "2025-08-13T00:00:00.000Z",
+      "updatedDate": null,
+      "snippet": "This is a placeholder blog post. Remove once real content is published.",
+      "n": "placeholder post temporary placeholder to satisfy blog collection until real posts are added this is a placeholder blog post remove once real content is published"
+    },
+    {
+      "type": "blog",
+      "slug": "welcome",
+      "url": "/blog/welcome/",
+      "title": "Welcome Placeholder",
+      "description": "Introductory placeholder post.",
+      "tags": [
+        "introduction",
+        "overview"
+      ],
+      "pubDate": "2025-08-10T00:00:00.000Z",
+      "updatedDate": "2025-08-12T00:00:00.000Z",
+      "snippet": "This is a placeholder draft post. Content automation will populate future articles.",
+      "n": "welcome placeholder introductory placeholder post introduction overview this is a placeholder draft post content automation will populate future articles"
+    },
+    {
+      "type": "service",
+      "slug": "attic-air-sealing",
+      "url": "/services/attic-air-sealing/",
+      "title": "Attic Air Sealing",
+      "description": "Improve comfort and efficiency by sealing uncontrolled air pathways.",
+      "snippet": "Improve comfort and efficiency by sealing uncontrolled air pathways.",
+      "n": "attic air sealing improve comfort and efficiency by sealing uncontrolled air pathways"
+    },
+    {
+      "type": "service",
+      "slug": "blown-in-upgrades",
+      "url": "/services/blown-in-upgrades/",
+      "title": "Blown-In Insulation Upgrades",
+      "description": "Modern loose-fill upgrades to enhance thermal resistance in existing spaces.",
+      "snippet": "Modern loose-fill upgrades to enhance thermal resistance in existing spaces.",
+      "n": "blown in insulation upgrades modern loose fill upgrades to enhance thermal resistance in existing spaces"
+    },
+    {
+      "type": "service",
+      "slug": "spray-foam",
+      "url": "/services/spray-foam/",
+      "title": "Spray Foam Insulation",
+      "description": "Closed and open cell spray foam applications for building envelope performance.",
+      "snippet": "Closed and open cell spray foam applications for building envelope performance.",
+      "n": "spray foam insulation closed and open cell spray foam applications for building envelope performance"
+    },
+    {
+      "type": "faq",
+      "slug": "general-1",
+      "url": "/faq/#general-1",
+      "title": "What is spray foam insulation?",
+      "description": "A versatile insulation material applied as a liquid that expands to create an air and thermal barrier.",
+      "snippet": "A versatile insulation material applied as a liquid that expands to create an air and thermal barrier.",
+      "n": "what is spray foam insulation a versatile insulation material applied as a liquid that expands to create an air and thermal barrier"
+    },
+    {
+      "type": "faq",
+      "slug": "general-2",
+      "url": "/faq/#general-2",
+      "title": "How long does installation take?",
+      "description": "Most standard projects are completed within a concise timeframe depending on scope.",
+      "snippet": "Most standard projects are completed within a concise timeframe depending on scope.",
+      "n": "how long does installation take most standard projects are completed within a concise timeframe depending on scope"
+    }
+  ]
+}

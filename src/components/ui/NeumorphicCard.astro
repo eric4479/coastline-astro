@@ -1,0 +1,55 @@
+---
+/**
+ * NeumorphicCard
+ * Props: title, subtitle, image, alt, href, class
+ */
+const { title = '', subtitle = '', image = '', alt = '', href = '', class: extra = '' } = Astro.props;
+const Tag = href ? 'a' : 'div';
+const ariaLabel = href ? (Astro.props['aria-label'] ?? title) : undefined;
+---
+<Tag class={`neumorphic-card group block ${extra}`} href={href} aria-label={ariaLabel} {...(href ? { role: 'link' } : {})}>
+  <article class="flex flex-col gap-4 p-5 rounded-2xl">
+    {image ? (
+      <div class="w-full flex-shrink-0">
+        <img src={image} alt={alt || title} class="w-full h-36 object-cover rounded-xl" loading="lazy" decoding="async" />
+      </div>
+    ) : null}
+
+    <header class="flex items-start justify-between gap-4">
+      <div>
+        {title && <h3 class="text-lg font-semibold leading-tight text-brand-deep dark:text-white">{title}</h3>}
+        {subtitle && <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-300">{subtitle}</p>}
+      </div>
+      <div class="ml-auto flex items-center">
+        <span class="w-3 h-3 rounded-full bg-brand-500" aria-hidden="true" />
+      </div>
+    </header>
+
+    <div class="prose prose-sm text-neutral-700 dark:prose-invert">
+      <slot />
+    </div>
+
+    <footer class="mt-3 flex items-center gap-3">
+      <slot name="actions" />
+    </footer>
+  </article>
+</Tag>
+
+<style>
+.neumorphic-card {
+  --neu-bg: #FDF7EA;
+  --neu-light: rgba(255,255,255,0.85);
+  --neu-dark: rgba(2,6,23,0.08);
+  background: var(--neu-bg);
+  box-shadow: 8px 8px 18px var(--neu-dark), -8px -8px 18px var(--neu-light);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+  border-radius: 1rem;
+}
+.neumorphic-card:hover, .neumorphic-card:focus-within, .neumorphic-card.group:hover {
+  transform: translateY(-4px);
+  box-shadow: 16px 18px 30px rgba(2,6,23,0.12), -10px -10px 22px rgba(255,255,255,0.9);
+}
+.neumorphic-card:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(16,185,129,0.12); }
+.dark .neumorphic-card, .neumorphic-card.dark { --neu-bg: #0f172a; color: white; box-shadow: 8px 8px 22px rgba(2,6,23,0.6), -8px -8px 18px rgba(255,255,255,0.03); }
+.neumorphic-card img { border-radius: 0.75rem; }
+</style>

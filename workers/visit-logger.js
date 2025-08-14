@@ -1,5 +1,8 @@
+/* eslint-env worker */
+/* global URL, Response, console */
 export default {
-  async fetch(request, env, ctx) {
+  // eslint-disable-next-line no-unused-vars
+  async fetch(request, _env, _ctx) {
     const { method } = request;
     const url = new URL(request.url);
     const log = {

@@ -9,7 +9,9 @@ const services = defineCollection({
     slug: z.string(),
     summary: z.string().optional(),
     body: z.string().optional(),
-    order: z.number().optional()
+  order: z.number().optional(),
+  updatedDate: z.coerce.date().optional(), // optional timestamp to drive <lastmod> & structured data freshness
+  ogImage: z.string().optional() // per-service social image override (path or absolute URL)
   })
 });
 
@@ -27,7 +29,8 @@ const testimonials = defineCollection({
     author: z.string(),
     quote: z.string(),
     location: z.string().optional(),
-    rating: z.number().min(1).max(5).optional()
+  rating: z.number().min(1).max(5).optional(),
+  placeholder: z.boolean().optional() // mark seed/test data so we can exclude from production schema/aggregate rating
   })
 });
 
@@ -58,13 +61,21 @@ const stats = defineCollection({
     order: z.number().optional()
   })
 });
-
+const partners = defineCollection({
+  type: 'data',
+  schema: z.object({
+    name: z.string(),
+    url: z.string().url(),
+    order: z.number().optional()
+  })
+});
 const team = defineCollection({
   type: 'data',
   schema: z.object({
     name: z.string(),
     role: z.string(),
-    bio: z.string().optional()
+    bio: z.string().optional(),
+    order: z.number().optional()
   })
 });
 
@@ -74,8 +85,10 @@ const blog = defineCollection({
     title: z.string(),
     description: z.string(),
     published: z.boolean().default(false),
-    tags: z.array(z.string()).default([])
+  tags: z.array(z.string()).default([]),
+  pubDate: z.coerce.date().optional(),
+  updatedDate: z.coerce.date().optional(),
+  author: z.string().optional()
   })
 });
-
-export const collections = { services, faqs, testimonials, team, blog, benefits, processSteps, stats };
+export const collections = { services, faqs, testimonials, team, blog, benefits, processSteps, stats, partners };

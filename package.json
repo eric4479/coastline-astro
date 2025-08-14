@@ -7,15 +7,42 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "lint": "echo 'Add a linter (eslint) later'",
-    "smoke": "node ./scripts/smoke.mjs"
+  "lint": "eslint . --ext .js,.ts,.astro --max-warnings=0",
+  "format": "prettier --write .",
+  "check:format": "prettier --check .",
+  "smoke": "node ./scripts/smoke.mjs",
+  "validate:schema": "node ./scripts/validate-schema.mjs",
+  "optimize:svg": "svgo -f src/assets/logo --recursive",
+  "build:search-index": "node ./scripts/build-search-index.mjs",
+  "ci": "npm run build && npm run smoke && npm run validate:schema"
   },
   "dependencies": {
-    "astro": "^4.15.6",
-    "@astrojs/tailwind": "^5.1.0",
-    "@astrojs/image": "^0.20.0",
-    "tailwindcss": "^3.4.10",
+    "astro": "^5.12.9",
+    "@astrojs/cloudflare": "^12.6.3",
+    "@astrojs/tailwind": "^6.0.2",
+    "tailwindcss": "^3.4.17",
     "@tailwindcss/typography": "^0.5.13",
-    "zod": "^3.23.8"
+  "zod": "^4.0.17",
+  "gray-matter": "^4.0.3"
+  },
+  "devDependencies": {
+    "eslint": "^9.7.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "eslint-config-prettier": "^9.0.0",
+  "prettier": "^3.3.3",
+  "eslint-plugin-astro": "^1.2.3",
+  "eslint-plugin-prettier": "^5.2.1",
+  "lint-staged": "^15.2.0",
+  "svgo": "^3.3.2"
+  },
+  "lint-staged": {
+    "*.{js,ts,astro,md,mdx,json,css}": [
+      "prettier --write",
+      "eslint --fix --ext .js,.ts,.astro"
+    ],
+    "*.svg": [
+      "svgo"
+    ]
   }
 }

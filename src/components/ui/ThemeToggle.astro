@@ -1,0 +1,20 @@
+---
+// Lightweight client-side theme toggle using the global window.__setTheme defined in BaseLayout.
+// Avoids any heavy framework hydration; just inline script event binding.
+const id = 'theme-toggle-' + Math.random().toString(36).slice(2);
+---
+<button id={id} type="button" class="theme-toggle-switch" aria-label="Toggle theme" data-theme-toggle>
+  <span class="inline-block" data-theme-toggle-label>Neo</span>
+</button>
+<script is:inline>
+  (function(){
+    const btn = document.currentScript.previousElementSibling;
+    if(!btn) return;
+    const label = btn.querySelector('[data-theme-toggle-label]');
+    function current(){ return document.documentElement.getAttribute('data-theme') || 'classic'; }
+    function nextTheme(){ return current() === 'neo' ? 'classic' : 'neo'; }
+    function render(){ if(label) label.textContent = current() === 'neo' ? 'Classic' : 'Neo'; }
+    btn.addEventListener('click', () => { if(window.__setTheme) { window.__setTheme(nextTheme()); render(); } });
+    render();
+  })();
+</script>

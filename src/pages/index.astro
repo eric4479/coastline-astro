@@ -2,6 +2,9 @@
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import TrustSignals from '../components/TrustSignals.astro';
 import Hero from '../components/Hero.astro';
+import ServiceCard from '../components/ui/ServiceCard.astro';
+import BenefitCard from '../components/ui/BenefitCard.astro';
+import StatCard from '../components/ui/StatCard.astro';
 import Testimonials from '../components/Testimonials.astro';
 import { getCollection } from 'astro:content';
 const services = await getCollection('services');
@@ -9,17 +12,14 @@ const benefits = (await getCollection('benefits')).sort((a,b) => (a.data.order ?
 const processSteps = (await getCollection('processSteps')).sort((a,b) => (a.data.order ?? 0) - (b.data.order ?? 0));
 const stats = (await getCollection('stats')).sort((a,b) => (a.data.order ?? 0) - (b.data.order ?? 0));
 ---
-<BaseLayout title="Spray Foam Insulation" description="High-performance insulation & comfort solutions" includeServicesSchema={true} includeBenefitsSchema={true} includeHowToSchema={true} services={services} benefits={benefits.map(b=>({ name: b.data.name, description: b.data.description }))} processSteps={processSteps.map(p=>({ title: p.data.title, description: p.data.description }))}>
+<BaseLayout title="Spray Foam Insulation" description="High-performance insulation & comfort solutions" includeBenefitsSchema={true} includeHowToSchema={true} services={services} benefits={benefits.map(b=>({ name: b.data.name, description: b.data.description }))} processSteps={processSteps.map(p=>({ title: p.data.title, description: p.data.description }))}>
   <Hero />
-  <section class="bg-slate-50 py-14">
+  <section class="py-16">
     <div class="max-w-7xl mx-auto px-4">
-      <h2 class="text-2xl font-semibold">Core Services</h2>
-      <div class="mt-6 grid gap-6 md:grid-cols-3">
+      <h2 class="text-2xl font-semibold tracking-tight">Core Services</h2>
+      <div class="mt-8 grid gap-8 md:grid-cols-3">
         {services.map(s => (
-          <div class="p-4 border rounded bg-white" style={{ order: s.data.order ?? 0 }}>
-            <h3 class="font-semibold">{s.data.title}</h3>
-            {s.data.summary && <p class="mt-2 text-sm">{s.data.summary}</p>}
-          </div>
+          <ServiceCard title={s.data.title} summary={s.data.summary} order={s.data.order} href={`/services/${s.data.slug}/`} />
         ))}
       </div>
     </div>
@@ -27,39 +27,33 @@ const stats = (await getCollection('stats')).sort((a,b) => (a.data.order ?? 0) -
   <section class="py-16">
     <div class="max-w-7xl mx-auto px-4">
       <h2 class="text-2xl font-semibold">Why It Matters</h2>
-      <div class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div class="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
         {benefits.map(b => (
-          <div class="p-5 rounded border bg-white shadow-sm">
-            <h3 class="font-semibold text-brand-deep">{b.data.name}</h3>
-            {b.data.description && <p class="mt-2 text-sm leading-relaxed text-slate-700">{b.data.description}</p>}
-          </div>
+          <BenefitCard name={b.data.name} description={b.data.description} order={b.data.order} />
         ))}
       </div>
     </div>
   </section>
-  <section class="bg-slate-900 text-slate-100 py-16">
-    <div class="max-w-7xl mx-auto px-4">
-      <h2 class="text-2xl font-semibold">How Our Process Works</h2>
-      <ol class="mt-8 space-y-6">
+  <section class="py-20">
+    <div class="max-w-5xl mx-auto px-4">
+      <h2 class="text-2xl font-semibold tracking-tight">How Our Process Works</h2>
+      <ol class="mt-10 space-y-6">
         {processSteps.map(p => (
-          <li class="relative pl-8">
-            <span class="absolute left-0 top-1 w-5 h-5 rounded-full bg-brand-sky text-xs flex items-center justify-center text-brand-deep font-semibold">{(p.data.order) ?? ''}</span>
-            <h3 class="font-medium">{p.data.title}</h3>
-            {p.data.description && <p class="mt-1 text-sm text-slate-300 leading-relaxed">{p.data.description}</p>}
+          <li class="relative pl-10">
+            <span class="absolute left-0 top-1 w-7 h-7 rounded-full neo-surface-inset text-xs flex items-center justify-center font-semibold text-brand-deep">{(p.data.order) ?? ''}</span>
+            <h3 class="font-medium text-brand-deep">{p.data.title}</h3>
+            {p.data.description && <p class="mt-2 text-sm leading-relaxed">{p.data.description}</p>}
           </li>
         ))}
       </ol>
     </div>
   </section>
-  <section class="py-14 bg-slate-50">
+  <section class="py-16">
     <div class="max-w-7xl mx-auto px-4">
-      <h2 class="text-2xl font-semibold">Performance Outcomes</h2>
-      <div class="mt-8 grid gap-6 md:grid-cols-3">
+      <h2 class="text-2xl font-semibold tracking-tight">Performance Outcomes</h2>
+      <div class="mt-8 grid gap-8 md:grid-cols-3">
         {stats.map(s => (
-          <div class="p-5 bg-white border rounded">
-            <h3 class="font-semibold text-brand-deep">{s.data.label}</h3>
-            {s.data.description && <p class="mt-2 text-sm text-slate-700 leading-relaxed">{s.data.description}</p>}
-          </div>
+          <StatCard label={s.data.label} description={s.data.description} order={s.data.order} />
         ))}
       </div>
     </div>

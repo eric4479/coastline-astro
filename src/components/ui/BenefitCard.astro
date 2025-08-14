@@ -1,0 +1,8 @@
+---
+interface Props { name: string; description?: string; order?: number }
+const { name, description, order } = Astro.props as Props;
+---
+<div class="neo-surface p-6" style={order !== undefined ? { order } : undefined}>
+  <h3 class="font-semibold text-brand-deep tracking-tight">{name}</h3>
+  {description && <p class="mt-3 text-sm leading-relaxed">{description}</p>}
+</div>

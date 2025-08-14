@@ -3,6 +3,7 @@ import BaseLayout from '../../components/layout/BaseLayout.astro';
 import SEO from '../../components/SEO.astro';
 import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
+import { singleServiceJsonLd, serializeJsonLd, orgJsonLd } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const services = await getCollection('services');
@@ -11,13 +12,54 @@ export async function getStaticPaths() {
 
 interface Props { service: CollectionEntry<'services'> }
 const { service } = Astro.props as Props;
+// Load other services for related section (exclude current)
+const allServices = await getCollection('services');
+const related = allServices.filter(s => s.data.slug !== service.data.slug).slice(0,3);
 const title = service.data.title;
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Services', url: '/services/' },
+  { name: title, url: `/services/${service.data.slug}/` }
+];
+const serviceSchema = serializeJsonLd([
+  orgJsonLd(),
+  singleServiceJsonLd(service)
+]);
+const ogImage = service.data.ogImage || `/og/service/${service.data.slug}.svg`;
 ---
 <BaseLayout title={title} description={service.data.summary}>
-  <SEO title={title} description={service.data.summary} breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'Services', url: '/services/' }, { name: title, url: `/services/${service.data.slug}/` }]} />
+  <SEO 
+    title={title} 
+    description={service.data.summary} 
+    breadcrumbs={breadcrumbs}
+    ogImage={ogImage}
+    ogImageAlt={`${title} service – Coastline Energy`}
+  />
   <section class="max-w-4xl mx-auto px-4 py-12 prose prose-slate">
     <h1>{title}</h1>
     {service.data.summary && <p class="lead">{service.data.summary}</p>}
     {service.data.body && <div set:html={service.data.body} />}
   </section>
+  {related.length > 0 && (
+    <section class="max-w-5xl mx-auto px-4 pb-16 -mt-4">
+      <h2 class="text-xl font-semibold tracking-tight mb-6">Related Services</h2>
+      <ul class="grid gap-6 md:grid-cols-3">
+        {related.map(r => (
+          <li class="neo-surface rounded-xl p-5 shadow-sm border border-brand-deep/5">
+            <a href={`/services/${r.data.slug}/`} class="group block">
+              <h3 class="font-medium text-brand-deep group-hover:underline">{r.data.title}</h3>
+              {r.data.summary && <p class="mt-2 text-sm text-brand-deep/70 line-clamp-4">{r.data.summary}</p>}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-10">
+        <a href="/contact/" class="inline-flex items-center gap-2 neo-btn px-5 py-3 rounded-lg font-medium">
+          Get a Quote
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+  )}
+  {serviceSchema && <script type="application/ld+json" set:html={serviceSchema} />}
 </BaseLayout>

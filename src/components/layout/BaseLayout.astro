@@ -3,6 +3,8 @@ import '../globals.css';
 import { site } from '../../config/site';
 import type { CollectionEntry } from 'astro:content';
 import SEO from '../SEO.astro';
+import { siteNavigationJsonLd } from '../../lib/seo';
+import { servicesItemListJsonLd, serializeUniqueJsonLd, servicesJsonLd, faqJsonLd, breadcrumbsJsonLd, aggregateRatingJsonLd, reviewJsonLd, orgJsonLd, websiteJsonLd } from '../../lib/seo';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
 interface LayoutProps {
@@ -12,13 +14,59 @@ interface LayoutProps {
   includeFaqSchema?: boolean;
   includeBenefitsSchema?: boolean;
   includeHowToSchema?: boolean;
+  includePartnersSchema?: boolean;
+  includeWebsiteSearchAction?: boolean;
+  includeAggregateRatingSchema?: boolean;
   breadcrumbs?: { name: string; url: string }[];
   services?: CollectionEntry<'services'>[];
   faqs?: CollectionEntry<'faqs'>[];
+  partners?: CollectionEntry<'partners'>[];
+  testimonials?: CollectionEntry<'testimonials'>[];
   benefits?: { name: string; description?: string }[];
   processSteps?: { title: string; description?: string }[];
 }
-const { title = site.name, description = site.tagline, includeServicesSchema = false, includeFaqSchema = false, includeBenefitsSchema = false, includeHowToSchema = false, breadcrumbs, services, faqs, benefits, processSteps } = Astro.props as LayoutProps;
+const { title = site.name, description = site.tagline, includeServicesSchema = false, includeFaqSchema = false, includeBenefitsSchema = false, includeHowToSchema = false, includePartnersSchema = false, includeWebsiteSearchAction = true, includeAggregateRatingSchema = false, breadcrumbs, services, faqs, partners, testimonials, benefits, processSteps } = Astro.props as LayoutProps;
+// Only include navigation & optionally search action; move global Organization & Website to one central place (home page) to reduce duplicates across every page.
+const structuredSchemas: any[] = [siteNavigationJsonLd(site.navLinks)];
+if (includeWebsiteSearchAction) {
+  structuredSchemas.push(websiteJsonLd({ potentialAction: true }));
+}
+// Add org + website on home page only
+if (Astro.url.pathname === '/' ) {
+  structuredSchemas.push(orgJsonLd());
+  structuredSchemas.push(websiteJsonLd());
+}
+if (includeServicesSchema && services) {
+  structuredSchemas.push(servicesItemListJsonLd(services));
+  structuredSchemas.push(...(servicesJsonLd(services) || []));
+}
+if (includeFaqSchema && faqs) {
+  structuredSchemas.push(faqJsonLd(faqs));
+}
+if (includePartnersSchema && partners) {
+  structuredSchemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Partners',
+    itemListElement: partners
+      .sort((a,b)=> (a.data.order||0) - (b.data.order||0))
+      .map((p, idx) => ({ '@type': 'ListItem', position: idx+1, name: p.data.name, url: p.data.url }))
+  });
+}
+if (includeAggregateRatingSchema && testimonials && testimonials.length) {
+  const filtered = testimonials.filter(t => !t.data.placeholder);
+  const ratings = filtered
+    .map(t => (typeof t.data.rating === 'number' ? t.data.rating : null))
+    .filter((v): v is number => v !== null);
+  if (ratings.length) {
+    structuredSchemas.push(aggregateRatingJsonLd(ratings));
+    structuredSchemas.push(...reviewJsonLd(filtered));
+  }
+}
+if (breadcrumbs) {
+  structuredSchemas.push(breadcrumbsJsonLd(breadcrumbs));
+}
+const aggregatedJsonLd = serializeUniqueJsonLd(structuredSchemas);
 ---
 <html lang="en">
   <head>
@@ -31,7 +79,35 @@ const { title = site.name, description = site.tagline, includeServicesSchema = f
   <meta name="theme-color" content="#FDF7EA" />
   <meta name="color-scheme" content="light" />
   <meta name="format-detection" content="telephone=no" />
+  <script is:inline>
+    // Early theme application to avoid flash of incorrect theme
+    (function(){
+      try {
+        var storageKey = 'theme';
+        var stored = localStorage.getItem(storageKey);
+        if (stored) {
+          document.documentElement.setAttribute('data-theme', stored);
+        }
+        // Expose setter for later toggle component without forcing hydration framework
+        window.__setTheme = function(t){
+          document.documentElement.setAttribute('data-theme', t);
+          try { localStorage.setItem(storageKey, t); } catch(e) { /* ignore write errors (private mode) */ }
+        };
+      } catch(e) { /* no-op if storage disabled */ }
+    })();
+  </script>
   <SEO title={title} description={description} includeServicesSchema={includeServicesSchema} includeFaqSchema={includeFaqSchema} includeBenefitsSchema={includeBenefitsSchema} includeHowToSchema={includeHowToSchema} breadcrumbs={breadcrumbs} services={services} faqs={faqs} benefits={benefits} processSteps={processSteps} />
+  <!-- Open Graph / Twitter basic -->
+  <meta property="og:site_name" content={site.name} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={site.url + Astro.url.pathname} />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <!-- Global JSON-LD aggregate (nav, org, website) -->
+    {aggregatedJsonLd && <script type="application/ld+json" set:html={aggregatedJsonLd} />}
     <link rel="icon" href="/favicon.ico" />
   </head>
   <body class="min-h-screen flex flex-col font-sans bg-brand-cream text-brand-deep">

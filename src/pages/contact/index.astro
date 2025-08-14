@@ -8,7 +8,7 @@ import { site } from '../../config/site';
   <h1 class="text-3xl font-bold font-display tracking-wide text-brand-ocean">Contact</h1>
       <p class="mt-2 text-slate-600">Send a quick message and we will follow up soon.</p>
     </div>
-    <form method="post" action="/api/quote" class="grid gap-4 bg-slate-50 p-6 rounded-md border">
+  <form method="post" action="/api/quote" class="grid gap-4 neo-surface p-8">
       <!-- Honeypot field (should stay empty) -->
       <div class="hidden">
         <label for="company" class="text-sm">Company</label>
@@ -27,7 +27,7 @@ import { site } from '../../config/site';
         <label for="message" class="text-sm font-medium">Message</label>
         <textarea id="message" name="message" rows={4} class="px-3 py-2 border rounded"></textarea>
       </div>
-  <button class="bg-brand-sky text-brand-deep px-6 py-3 rounded-md font-medium hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-brand-sky/50 w-max">Submit</button>
+  <button class="neo-btn neo-btn-accent px-8 py-3 font-medium w-max">Submit</button>
     </form>
     <div class="text-sm text-slate-600">
       <p><strong>Phone:</strong> {site.phone}</p>

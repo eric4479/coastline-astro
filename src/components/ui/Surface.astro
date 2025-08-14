@@ -1,0 +1,11 @@
+---
+// Generic surface wrapper that adapts to theme.
+// Props: variant (default|inset|accent), as (HTML tag), class (extra classes)
+interface Props { variant?: 'default'|'inset'|'accent'; as?: string; class?: string; }
+const { variant='default', as='div', class: extra='' } = Astro.props as Props;
+const Tag = as as any;
+let base = 'neo-surface';
+if(variant==='inset') base='neo-surface-inset';
+if(variant==='accent') base='neo-surface border border-transparent';
+---
+<Tag class={`${base} ${extra}`.trim()}><slot /></Tag>

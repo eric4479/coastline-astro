@@ -5,7 +5,7 @@ Rebuild of the Coastline Spray Foam site with a focus on performance, semantic c
 ## Stack
 - Astro (static output)
 - Tailwind CSS (utilities + typography)
-- Content Collections: `services`, `faqs`, `testimonials`, `team`, `blog` (future), plus `benefits`, `processSteps`, `stats`
+- Content Collections: `services`, `faqs`, `testimonials`, `team`, `blog`, `benefits`, `processSteps`, `stats`, `partners`
 - Zod validation (schema safety)
 - Structured Data helpers (JSON-LD): LocalBusiness, WebSite, Service, FAQPage, ItemList, HowTo, BreadcrumbList
 
@@ -19,7 +19,8 @@ Rebuild of the Coastline Spray Foam site with a focus on performance, semantic c
 | benefits | Value propositions | name, description, icon, order |
 | processSteps | Installation workflow | title, description, order |
 | stats | Qualitative outcomes | label, description, order |
-| blog | Long-form content (future) | title, description, published, tags |
+| blog | Long-form content | title, description, published, tags, pubDate, updatedDate, author |
+| partners | Affiliation logos/links | name, url, order |
 
 ## Structured Data Flags
 Set on pages via `BaseLayout` / `SEO` props:
@@ -27,8 +28,11 @@ Set on pages via `BaseLayout` / `SEO` props:
 - `includeFaqSchema` + `faqs`
 - `includeBenefitsSchema` + simplified benefits array
 - `includeHowToSchema` + simplified processSteps array
+- `includePartnersSchema` + `partners`
+- `includeWebsiteSearchAction` (adds SearchAction potentialAction)
+- `includeAggregateRatingSchema` + `testimonials` (derives AggregateRating from ratings)
 
-Always emitted: WebSite + LocalBusiness.
+Always emitted: WebSite + LocalBusiness + SiteNavigation (deduped).
 
 ## Slug & Redirect Strategy
 Service slugs updated for clarity (`spray-foam-insulation`, `blown-in-insulation-upgrades`, `attic-air-sealing`). Legacy slugs redirected in `public/_redirects`.
@@ -39,46 +43,55 @@ Previously encountered missing data module emission with experimental `contentCo
 
 Rebuild of the Coastline Spray Foam site with a focus on performance, semantic clarity, structured data breadth, and Cloudflare-friendly static delivery.
 
-## Smoke Test
-After any content change:
+## Dev Tooling & Verification
+Scripts:
 ```bash
-npm run build
-| testimonials | Social proof quotes | author, quote, location, rating? |
-npm run smoke
+npm run lint               # ESLint (Astro + TS) with Prettier integration
+npm run format             # Prettier write
+npm run check:format       # Prettier check
+npm run smoke              # Content thresholds & sanity checks
+npm run build:search-index # Generate public/search-index.json from published blog posts
 ```
-Script: `scripts/smoke.mjs` (counts entries for core collections; exits non‑zero on error).
-npx astro sync
-npm run dev
+Typical local validation loop:
+```bash
+npm run build:search-index && npm run build && npm run smoke
 ```
-Open http://localhost:4321
+Smoke script enforces minimum counts and warns on: no published blog post, testimonial ratings missing.
 
 ## Deployment (Cloudflare Pages)
 Build command: `npm run build`
 ## Build Notes
-1. Previously encountered missing data module emission with experimental `contentCollectionCache`; removed the flag to stabilize builds.
-2. Image optimization currently uses a gradient hero placeholder component (`Hero.astro`). Swap in a real asset under `src/assets/hero` and optionally adopt responsive `<Image />` sources.
-Output directory: `dist`
+1. Experimental `contentCollectionCache` removed earlier to avoid intermittent missing module emission.
+2. Image optimization deferred (no heavy imagery yet). Add responsive `<img loading="lazy">` with defined width/height when introducing assets.
+3. Search index generation is manual (run script) to keep build deterministic; can be hooked into prebuild later.
+Output directory: `dist`.
 
 ## Form Endpoint Hardening
-## Smoke Test
-Enhanced to validate testimonial directory and warn if no ratings present; now also checks blog collection. After any content change:
-`/api/quote` includes honeypot, timestamp freshness check, and IP rate limiting. Extend with mailer / CAPTCHA before production.
+## Smoke Test & API
+Smoke test: validates collection thresholds (services, faqs, etc.), ensures at least one published blog post, and warns if testimonials lack numeric ratings (affects AggregateRating schema).
 
-## Roadmap
-- Image optimization & responsive sources
-- Blog publishing workflow & author schema
-- Gallery & enhanced testimonial presentation (Review schema)
-- Optional on-site search (then add SearchAction in WebSite JSON-LD)
-- Accessibility & performance automated audits
+`/api/quote` hardening: honeypot, timestamp freshness (anti-replay), basic in-memory IP rate limiting, Zod validation. Extend with email queue or CAPTCHA before production.
+
+## Search (Initial)
+`scripts/build-search-index.mjs` builds `public/search-index.json` with compact entries (title, description, snippet, tags) sourced from blog posts, service summaries, and FAQs. Page `/search` performs client-side filtering with minimal JavaScript (no framework island) and displays type badges. Ranking: simple term frequency + title boost.
+
+SearchAction JSON-LD is now enabled by default in `BaseLayout` (can be disabled via `includeWebsiteSearchAction={false}` if needed).
+
+## Roadmap (Condensed / Updated)
+- Replace fallback logo with final optimized SVG asset.
+- Dark-mode logo refinement & token contrast QA.
+- Review schema objects for testimonials IMPLEMENTED (plus AggregateRating).
+- Unified search now indexes services & FAQs (initial blog-only phase completed & expanded) with SearchAction enabled.
+- CI workflow (lint, build, smoke, potential Lighthouse budget) – pending.
+- Structured data validation script in CI.
+- Optional email integration for quote API.
+- Accessibility & performance automated audits (axe + Lighthouse CI).
 
 
-Add a `_headers` file (planned) for security & caching best practices. For previewing with Cloudflare Workers (e.g., visit logging / A/B before DNS cutover), a sample Worker script will be placed in `workers/visit-logger.js` (planned) – bind analytics store or KV later if needed.
+For previewing with Cloudflare Workers (visit logging / A/B before DNS cutover), a sample Worker script may be added later – bind analytics store or KV as needed.
+ 
+## Security Headers
+`public/_headers` provides CSP (self + Google Fonts), HSTS, Permissions-Policy, cache control (immutable hashed assets vs. shorter HTML TTLs). Adjust if adding third-party resources.
+
 ## License
 Proprietary – internal company project.
-## Roadmap (Next Additions)
-- Real hero photograph + responsive transformations
-- Security headers `_headers` file
-- Cloudflare Worker visit logging example
-- Review / AggregateRating schema (derive from testimonial ratings)
-- Optional on-site search (then enable WebSite SearchAction JSON-LD)
-- Accessibility & performance automated audits

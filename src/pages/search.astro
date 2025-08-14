@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+const services = await getCollection('services');
+const faqs = await getCollection('faqs');
+---
+<BaseLayout title="Search" description="Search site content" services={services} faqs={faqs}>
+  <section class="py-16 md:py-24">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h1 class="text-3xl font-bold mb-6">Search</h1>
+      <div class="mb-4">
+        <label for="q" class="block text-sm font-medium mb-1">Query</label>
+  <input id="q" type="search" class="w-full border border-brand-deep/30 rounded-md px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand-deep/60" placeholder="Search blog, services, FAQs..." />
+      </div>
+  <p class="text-sm text-brand-deep/70 mb-6">Search covers published blog posts, service summaries and FAQs. Results are ranked by simple term frequency.</p>
+      <ul id="results" class="space-y-4"></ul>
+    </div>
+  </section>
+  <script type="module">
+    async function loadIndex(){
+      try {
+        const res = await fetch('/search-index.json', { cache: 'no-store' });
+        if(!res.ok) throw new Error('Failed to load index');
+        return await res.json();
+      } catch(e){
+        console.error(e);
+        return { entries: [] };
+      }
+    }
+    const indexPromise = loadIndex();
+    const input = document.getElementById('q');
+    const list = document.getElementById('results');
+    function render(items){
+      list.innerHTML = '';
+      if(!items.length){
+        list.innerHTML = '<li class="text-sm text-brand-deep/60">No matches.</li>';
+        return;
+      }
+      for(const item of items){
+        const li = document.createElement('li');
+        const badgeColors = {
+          blog: 'bg-brand-deep text-white',
+          service: 'bg-brand-amber text-brand-deep',
+          faq: 'bg-brand-sand text-brand-deep'
+        };
+        const badgeClass = badgeColors[item.type] || 'bg-brand-deep text-white';
+        li.innerHTML = `<a class="block p-4 rounded-lg border border-brand-deep/10 hover:border-brand-deep/40 transition" href="${item.url}">
+          <div class="flex items-center gap-2 mb-1">
+            <h2 class="text-lg font-semibold">${item.title}</h2>
+            <span class="inline-block text-[10px] uppercase tracking-wide px-2 py-0.5 rounded ${badgeClass}">${item.type}</span>
+          </div>
+          <p class="text-sm text-brand-deep/70 mb-2">${item.description || item.snippet || ''}</p>
+          ${item.tags?.length ? `<p class="text-xs text-brand-deep/60">${item.tags.map(t=>`#${t}`).join(' ')}</p>`: ''}
+        </a>`;
+        list.appendChild(li);
+      }
+    }
+    function score(entry, qParts){
+      // simple term frequency scoring
+      let s = 0;
+      for(const part of qParts){
+        if(entry.n.includes(part)) s += 1;
+        if(entry.title.toLowerCase().includes(part)) s += 2;
+      }
+      return s;
+    }
+    async function handle(){
+      const q = input.value.trim().toLowerCase();
+      const data = await indexPromise;
+      if(!q){
+        render(data.entries.slice(0,10));
+        return;
+      }
+      const parts = q.split(/\s+/).filter(Boolean);
+      const matches = data.entries.map(e=>({ e, s: score(e, parts) }))
+        .filter(r=>r.s>0)
+        .sort((a,b)=> b.s - a.s)
+        .slice(0,30)
+        .map(r=>r.e);
+      render(matches);
+    }
+    input.addEventListener('input', handle);
+    indexPromise.then(d=>{
+      render(d.entries.slice(0,10));
+    });
+  </script>
+</BaseLayout>

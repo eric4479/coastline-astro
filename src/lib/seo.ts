@@ -129,6 +129,21 @@ export function websiteJsonLd(options?: { potentialAction?: boolean }) {
   return base;
 }
 
+// Site navigation (top-level) as ItemList of SiteNavigationElement entries
+export function siteNavigationJsonLd(links: { name: string; url: string }[]) {
+  if (!links?.length) return undefined;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: links.map((l, i) => ({
+      '@type': 'SiteNavigationElement',
+      position: i + 1,
+      name: l.name,
+      url: l.url
+    }))
+  };
+}
+
 export function articleJsonLd(article: SEOProps['article']) {
   if (!article) return undefined;
   return {
@@ -142,6 +157,85 @@ export function articleJsonLd(article: SEOProps['article']) {
     keywords: article.tags?.join(', '),
     publisher: { '@type': 'Organization', name: site.name }
   };
+}
+
+export function singleServiceJsonLd(service: CollectionEntry<'services'>) {
+  if (!service) return undefined;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: service.data.title,
+    description: service.data.summary || undefined,
+    provider: { '@type': 'LocalBusiness', name: site.name },
+    '@id': `${site.url}/services/${service.data.slug}#service`
+  };
+}
+
+export function servicesItemListJsonLd(services: CollectionEntry<'services'>[]) {
+  if (!services?.length) return undefined;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Services',
+    itemListOrder: 'https://schema.org/ItemListOrderAscending',
+    itemListElement: services
+      .sort((a, b) => (a.data.order || 0) - (b.data.order || 0))
+      .map((s, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: s.data.title,
+        url: `${site.url}/services/${s.data.slug}/`
+      }))
+  };
+}
+
+export function aggregateRatingJsonLd(ratings: number[]) {
+  if (!ratings.length) return undefined;
+  const avg = ratings.reduce((a,b)=>a+b,0)/ratings.length;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'AggregateRating',
+    itemReviewed: { '@type': 'LocalBusiness', name: site.name },
+    ratingValue: Number(avg.toFixed(2)),
+    reviewCount: ratings.length,
+    bestRating: 5,
+    worstRating: 1
+  };
+}
+
+export function reviewJsonLd(testimonials: CollectionEntry<'testimonials'>[]) {
+  if (!testimonials?.length) return [];
+  return testimonials
+    .filter(t => !t.data.placeholder) // exclude seed/placeholder testimonials from structured data
+    .filter(t => typeof t.data.rating === 'number')
+    .map(t => ({
+      '@context': 'https://schema.org',
+      '@type': 'Review',
+      author: t.data.author ? { '@type': 'Person', name: t.data.author } : undefined,
+      reviewBody: t.data.quote || undefined,
+      reviewRating: {
+        '@type': 'Rating',
+        ratingValue: t.data.rating,
+        bestRating: 5,
+        worstRating: 1
+      },
+      itemReviewed: { '@type': 'LocalBusiness', name: site.name }
+    }));
+}
+
+// Combine & serialize while eliminating duplicate stringified nodes by @type + name/url signature
+export function serializeUniqueJsonLd(nodes: any[]) {
+  const seen = new Set<string>();
+  return nodes
+    .filter(Boolean)
+    .filter(n => {
+      const key = `${n['@type'] || ''}|${n.name || n.url || n['@id'] || ''}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .map(n => JSON.stringify(n))
+    .join('\n');
 }
 
 export function serializeJsonLd(nodes: any[]) {

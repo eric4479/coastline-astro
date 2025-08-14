@@ -1,0 +1,17 @@
+name = "coastline-astro"
+main = "dist/_worker.js"
+compatibility_date = "2025-08-14"
+
+[site]
+bucket = "dist"
+
+[env.production.vars]
+# Add production-specific vars here
+
+# Uncomment and configure if you add KV for sessions or rate limit persistence
+# [[kv_namespaces]]
+# binding = "SESSION"
+# id = "<your-kv-namespace-id>"
+
+[observability]
+enabled = true

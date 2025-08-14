@@ -27,6 +27,7 @@ function rateLimited(ip: string) {
 export const prerender = false; // ensure this is a server endpoint
 
 export const POST: APIRoute = async ({ request }) => {
+  const start = Date.now();
   const contentType = request.headers.get('content-type') || '';
   let data: any = {};
   try {
@@ -41,6 +42,7 @@ export const POST: APIRoute = async ({ request }) => {
     const parsed = schema.parse(data);
     // Honeypot triggered
     if (parsed.company && parsed.company.trim().length > 0) {
+      console.warn(JSON.stringify({ evt: 'quote_spam', ip: request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown', tookMs: Date.now() - start }));
       return new Response(JSON.stringify({ error: 'Spam detected' }), { status: 400, headers: { 'content-type': 'application/json' } });
     }
     // Timestamp freshness (reject if older than 30 min or missing)
@@ -53,10 +55,11 @@ export const POST: APIRoute = async ({ request }) => {
     // Rate limiting by IP
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
     if (rateLimited(ip)) {
+      console.warn(JSON.stringify({ evt: 'quote_rate_limited', ip, tookMs: Date.now() - start }));
       return new Response(JSON.stringify({ error: 'Too many submissions, please try later.' }), { status: 429, headers: { 'content-type': 'application/json' } });
     }
     // Placeholder: forward to email / queue service here
-    console.log('Quote submission', { name: parsed.name, email: parsed.email });
+    console.log(JSON.stringify({ evt: 'quote_submit', ip, tookMs: Date.now() - start, name: parsed.name, email: parsed.email }));
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
   } catch (err: any) {
     if (err instanceof z.ZodError) {
@@ -64,4 +67,11 @@ export const POST: APIRoute = async ({ request }) => {
     }
     return new Response(JSON.stringify({ error: 'Server error' }), { status: 500, headers: { 'content-type': 'application/json' } });
   }
+};
+
+export const GET: APIRoute = async () => {
+  return new Response(JSON.stringify({ error: 'Method not allowed. Use POST.' }), {
+    status: 405,
+    headers: { 'content-type': 'application/json', 'allow': 'POST' }
+  });
 };

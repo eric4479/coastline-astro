@@ -1,5 +1,5 @@
 ---
-import { buildTitle, orgJsonLd, servicesJsonLd, faqJsonLd, breadcrumbsJsonLd, serializeJsonLd, websiteJsonLd, articleJsonLd } from '../lib/seo';
+import { buildTitle, servicesJsonLd, faqJsonLd, serializeJsonLd, articleJsonLd } from '../lib/seo';
 import { itemListJsonLd, howToJsonLd } from '../lib/seo';
 import { site } from '../config/site';
 import type { CollectionEntry } from 'astro:content';
@@ -9,7 +9,9 @@ interface Props {
   description?: string;
   canonical?: string;
   noindex?: boolean;
-  breadcrumbs?: { name: string; url: string }[];
+  ogImage?: string; // override default og image path (absolute or relative to site root)
+  ogImageAlt?: string; // alt text for og image
+  breadcrumbs?: { name: string; url: string }[]; // (breadcrumbs JSON-LD now handled centrally in layout if needed)
   includeServicesSchema?: boolean; // if services passed in
   includeFaqSchema?: boolean; // if faqs passed in
   includeBenefitsSchema?: boolean;
@@ -38,13 +40,14 @@ const faqSchema = props.includeFaqSchema && props.faqs ? faqJsonLd(props.faqs) :
 const benefitsSchema = props.includeBenefitsSchema && props.benefits ? itemListJsonLd(props.benefits, 'Insulation Benefits') : undefined;
 const howToSchema = props.includeHowToSchema && props.processSteps ? howToJsonLd(props.processSteps, 'Spray Foam Installation Process') : undefined;
 const articleSchema = props.includeArticleSchema && props.article ? articleJsonLd(props.article) : undefined;
+const resolvedOgImage = props.ogImage || site.defaultOgImage;
+const ogAlt = props.ogImageAlt || props.title || site.name;
 
+// BaseLayout already emits global Website + Organization + navigation JSON-LD.
+// This component now only injects per-page optional schemas to avoid duplication warnings.
 const jsonLdBlocks = serializeJsonLd([
-  websiteJsonLd(),
-  orgJsonLd(),
   servicesSchema,
   faqSchema,
-  breadcrumbsJsonLd(props.breadcrumbs || []),
   benefitsSchema,
   howToSchema,
   articleSchema,
@@ -59,7 +62,11 @@ const jsonLdBlocks = serializeJsonLd([
 <meta property="og:description" content={props.description || site.tagline} />
 <meta property="og:type" content="website" />
 <meta property="og:url" content={url} />
+<meta property="og:image" content={resolvedOgImage.startsWith('http') ? resolvedOgImage : site.url + resolvedOgImage} />
+<meta property="og:image:alt" content={ogAlt} />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={fullTitle} />
 <meta name="twitter:description" content={props.description || site.tagline} />
+<meta name="twitter:image" content={resolvedOgImage.startsWith('http') ? resolvedOgImage : site.url + resolvedOgImage} />
+<meta name="twitter:image:alt" content={ogAlt} />
 {jsonLdBlocks && <script type="application/ld+json" set:html={jsonLdBlocks}></script>}

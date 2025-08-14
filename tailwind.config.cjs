@@ -29,6 +29,20 @@ module.exports = {
           ocean: '#7AB0BB', // headings alt
           deep: '#6BA6B3' // darker contrast band / footer
         }
+      },
+      boxShadow: {
+        'neo-sm': '3px 3px 6px rgba(0,0,0,0.12), -3px -3px 6px rgba(255,255,255,0.55)',
+        'neo': '6px 6px 14px rgba(0,0,0,0.14), -6px -6px 14px rgba(255,255,255,0.55)',
+        'neo-inset': 'inset 4px 4px 8px rgba(0,0,0,0.15), inset -4px -4px 8px rgba(255,255,255,0.55)'
+      },
+      borderRadius: {
+        'neo': '1.75rem'
+      },
+      transitionTimingFunction: {
+        'neo-press': 'cubic-bezier(.19,.69,.34,1)'
+      },
+      scale: {
+        '98': '.98'
       }
     }
   },
